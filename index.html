@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>James Jamu</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --fg: #f4f4f2;
+      --muted: #8a8a86;
+      --line: #242424;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Fixed Minimal Header */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 36px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .brand {
+      pointer-events: auto;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Minimal Two-Line Menu Button (=) */
+    .menu-toggle {
+      pointer-events: auto;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      width: 28px;
+      height: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 100%;
+      height: 1.5px;
+      background: var(--fg);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .menu-toggle.open span:first-child {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+
+    .menu-toggle.open span:last-child {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* Fullscreen Minimal Navigation Overlay */
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .nav-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-link {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--fg);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* 1. HOMEPAGE — FULL-BLEED REEL */
+    #view-home {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.35) 0%,
+        rgba(0, 0, 0, 0.05) 35%,
+        rgba(0, 0, 0, 0.1) 70%,
+        rgba(0, 0, 0, 0.55) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-footer {
+      position: absolute;
+      bottom: 28px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .social-row a {
+      color: var(--fg);
+      opacity: 0.9;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .social-row a:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .copyright {
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 242, 0.7);
+    }
+
+    /* INNER PAGES */
+    .page-wrap {
+      padding: 112px 36px 72px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .page-title {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Featured Film Block (Those Who Stay) */
+    .film-feature {
+      display: grid;
+      grid-template-columns: minmax(260px, 380px) 1fr;
+      gap: 52px;
+      align-items: start;
+      padding-bottom: 56px;
+      margin-bottom: 56px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .film-poster {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .film-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .film-title {
+      font-size: 2rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      line-height: 1.15;
+    }
+
+    .film-credits {
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .film-synopsis {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #dededc;
+      max-width: 620px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--fg);
+      border-color: #555;
+    }
+
+    .filter-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+      font-weight: 600;
+    }
+
+    /* Stacked Color / B&W Groups */
+    .photo-group {
+      display: none;
+      margin-bottom: 56px;
+    }
+
+    .photo-group.has-items {
+      display: block;
+    }
+
+    .photo-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+      margin-bottom: 64px;
+    }
+
+    .video-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .embed-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Widescreen Cinema Stills Grid */
+    .stills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .still-card {
+      position: relative;
+      border: 1px solid var(--line);
+      background: #000;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .still-card:hover {
+      border-color: #555;
+    }
+
+    .still-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #000;
+      transition: transform 0.4s ease;
+    }
+
+    .still-card:hover img {
+      transform: scale(1.02);
+    }
+
+    .still-index {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: rgba(244, 244, 242, 0.75);
+      background: rgba(10, 10, 10, 0.65);
+      padding: 3px 7px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .still-card:hover .still-index {
+      opacity: 1;
+    }
+
+    /* Photo Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #555;
+    }
+
+    .card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: center 20%;
+      background: #000;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover img {
+      transform: scale(1.02);
+    }
+
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .caption span:last-child {
+      color: var(--muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* About Page */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 380px) 1fr;
+      gap: 56px;
+      align-items: start;
+      max-width: 1120px;
+    }
+
+    .bio-photo {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: block;
+    }
+
+    .about-bio p {
+      font-size: 1.02rem;
+      line-height: 1.8;
+      color: #dededc;
+      margin-bottom: 22px;
+    }
+
+    .about-meta {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .about-meta h3 {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .about-meta p, .about-meta a {
+      font-size: 0.88rem;
+      color: var(--fg);
+      line-height: 1.65;
+    }
+
+    .about-meta a:hover {
+      text-decoration: underline;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 32px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+    }
+
+    .lb-btn {
+      position: fixed;
+      background: rgba(20, 20, 20, 0.8);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      font-size: 1.25rem;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .lb-close { top: 24px; right: 24px; }
+    .lb-prev { left: 24px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 24px; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 820px) {
+      .topbar { padding: 22px 20px; }
+      .page-wrap { padding: 92px 20px 56px; }
+      .film-feature,
+      .about-grid,
+      .stills-grid { grid-template-columns: 1fr; gap: 24px; }
+      .film-poster,
+      .bio-photo { max-width: 360px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIXED TOP BAR -->
+  <header class="topbar">
+    <div class="brand" data-view="home">James Jamu</div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- MINIMAL FULLSCREEN MENU -->
+  <nav class="nav-overlay" id="navOverlay">
+    <button class="nav-link active" data-view="home">Home</button>
+    <button class="nav-link" data-view="films">Films / Videos</button>
+    <button class="nav-link" data-view="photography">Photography</button>
+    <button class="nav-link" data-view="about">About</button>
+  </nav>
+
+  <!-- VIEW 1: HOMEPAGE (FULL-BLEED LOOPING REEL) -->
+  <main id="view-home" class="view active">
+    <video class="hero-video" autoplay muted loop playsinline poster="NY-Street%20Timesquare.jpg">
+      <source src="https://res.cloudinary.com/swsyxb4v/video/upload/q_auto,f_auto/v1797820739/web_video.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-scrim"></div>
+
+    <div class="hero-footer">
+      <div class="social-row">
+        <a href="mailto:jamesjamu96@gmail.com" aria-label="Email">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="4" width="20" height="16" rx="1"/>
+            <path d="M2 6l10 7 10-7"/>
+          </svg>
+        </a>
+        <a href="https://www.youtube.com/watch?v=8c0h8DoLap4" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/_jamesjamu/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/james-jamu-436632224/" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0"/>
+          </svg>
+        </a>
+      </div>
+      <div class="copyright">&copy; 2026 James Jamu. All Rights Reserved.</div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: FILMS / VIDEOS -->
+  <section id="view-films" class="view">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="page-title">Films &amp; Videos</div>
+      </div>
+
+      <!-- DIRECTORIAL DEBUT: THOSE WHO STAY -->
+      <article class="film-feature">
+        <div>
+          <img
+            class="film-poster"
+            src="Those%20Who%20Stay%20Poster.jfif.jpg"
+            alt="Those Who Stay — Official Film Poster"
+          />
+        </div>
+        <div>
+          <div class="film-eyebrow">Directorial Debut &middot; Documentary Short</div>
+          <h2 class="film-title">Those Who Stay</h2>
+          <div class="film-credits">Directed by James Jamu &amp; Michael Orodare</div>
+          <p class="film-synopsis">
+            Caught in the liminal space between an unfulfilled American existence and an unlived home in Mali, a mother preparing to leave New York after thirty years must reckon with leaving behind her first-generation American son as he fights his way out of the city&rsquo;s shelter system.
+          </p>
+        </div>
+      </article>
+
+      <!-- SHOWREEL / VIDEOS -->
+      <div class="group-label">Showreel &amp; Selected Work</div>
+      <div class="video-grid">
+        <article class="video-card">
+          <div class="embed-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/8c0h8DoLap4"
+              title="Showreel - James Jamu (Shot on BMPCC4k)"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="caption">
+            <span>Cinematography Reel</span>
+            <span>New York / 2026</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- SELECTED STILLS / FRAME GRABS -->
+      <div class="group-label">Selected Stills</div>
+      <div class="stills-grid" id="stillsGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PHOTOGRAPHY (AUTO-GROUPED COLOR & B&W) -->
+  <section id="view-photography" class="view">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="page-title">Photography</div>
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="nyc">New York</button>
+          <button class="filter-btn" data-filter="africa">Southern Africa</button>
+          <button class="filter-btn" data-filter="all">All</button>
+        </div>
+      </div>
+
+      <div class="photo-group" id="colorSection">
+        <div class="group-label">Color</div>
+        <div class="photo-grid" id="colorGrid"></div>
+      </div>
+
+      <div class="photo-group" id="bwSection">
+        <div class="group-label">Black &amp; White</div>
+        <div class="photo-grid" id="bwGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: ABOUT -->
+  <section id="view-about" class="view">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="page-title">About</div>
+      </div>
+      <div class="about-grid">
+        <div>
+          <img
+            class="bio-photo"
+            src="Bio-pic.jpg"
+            alt="James Jamu"
+          />
+        </div>
+        <div class="about-bio">
+          <p>James Jamu is a New York-based documentary filmmaker, director of photography, and visual journalist whose work explores migration, belonging, and visual memory across Southern Africa and the diaspora.</p>
+          <p>Before turning to cinema, Jamu began his career in media as a writer and photographer in Windhoek, reporting on politics, culture, and the environment for <em>The Namibian</em> and producing long-form field investigations across the region. Shaped by his experiences living and working in Southern Africa, and by the perspective of a dual identity, he found that while print and still photography could capture a moment&rsquo;s stillness, film offered a new frontier: a way to hold texture, rhythm, and human contradiction in motion.</p>
+          <p>That pursuit led him to study Film Theory and Practice at the University of Cape Town before completing his M.S. in Journalism (Documentary) on a full scholarship at Columbia University. His reporting and visual work have been published by National Geographic, Al Jazeera, BBC World Service, Deutsche Welle (DW), Voice of America, The Continent, and Carte Blanche. He is a One World Media Fellow, a DW Akademie Constructive Journalism Fellow, and an Open Society Foundations grant recipient.</p>
+
+          <div class="about-meta">
+            <div>
+              <h3>Contact</h3>
+              <p><a href="mailto:jamesjamu96@gmail.com">jamesjamu96@gmail.com</a></p>
+            </div>
+            <div>
+              <h3>Connect</h3>
+              <p>
+                <a href="https://www.linkedin.com/in/james-jamu-436632224/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;/&nbsp;
+                <a href="https://www.instagram.com/_jamesjamu/" target="_blank" rel="noopener">Instagram</a>
+              </p>
+            </div>
+            <div>
+              <h3>Base</h3>
+              <p>New York, NY</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-btn lb-close" id="lbClose">&times;</button>
+    <button class="lb-btn lb-prev" id="lbPrev">&#8592;</button>
+    <img id="lbImg" src="" alt="" />
+    <button class="lb-btn lb-next" id="lbNext">&#8594;</button>
+  </div>
+
+  <script>
+    // NAVIGATION & MENU LOGIC
+    const menuToggle = document.getElementById("menuToggle");
+    const navOverlay = document.getElementById("navOverlay");
+    const views = {
+      home: document.getElementById("view-home"),
+      films: document.getElementById("view-films"),
+      photography: document.getElementById("view-photography"),
+      about: document.getElementById("view-about")
+    };
+
+    function switchView(name) {
+      Object.values(views).forEach(v => v.classList.remove("active"));
+      if (views[name]) views[name].classList.add("active");
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === name);
+      });
+      menuToggle.classList.remove("open");
+      navOverlay.classList.remove("open");
+      window.scrollTo(0, 0);
+    }
+
+    menuToggle.addEventListener("click", () => {
+      menuToggle.classList.toggle("open");
+      navOverlay.classList.toggle("open");
+    });
+
+    document.querySelectorAll("[data-view]").forEach(el => {
+      el.addEventListener("click", () => switchView(el.dataset.view));
+    });
+
+    // FILM STILLS / SCREEN GRABS
+    const filmStills = [
+      "Those Who Stay still 1.jpg",
+      "Malado .00_01_20_22.Still002.jpg",
+      "US Soccer Fandom Proof of Concept.00_01_11_21.Still002.jpg",
+      "Hair Free (fine cut).00_10_00_10.Still001.jpg",
+      "A063_06271300_C003.00_26_17_07.Still011.jpg",
+      "A073_08102139_C010.00_08_09_04.Still001.jpg"
+    ];
+
+    const stillsGrid = document.getElementById("stillsGrid");
+    filmStills.forEach((file, idx) => {
+      const card = document.createElement("article");
+      card.className = "still-card";
+
+      const img = document.createElement("img");
+      img.src = encodeURIComponent(file);
+      img.alt = `Film Still ${String(idx + 1).padStart(2, "0")}`;
+      img.loading = "lazy";
+
+      const badge = document.createElement("span");
+      badge.className = "still-index";
+      badge.textContent = String(idx + 1).padStart(2, "0");
+
+      card.appendChild(img);
+      card.appendChild(badge);
+      card.addEventListener("click", () => openLightboxList(filmStills, idx));
+      stillsGrid.appendChild(card);
+    });
+
+    // PHOTOGRAPHY DATA (16 NYC + 66 Southern Africa)
+    const photos = [
+      // NEW YORK (Default tab)
+      { file: "NY-Street Timesquare.jpg", title: "Times Square", meta: "New York", region: "nyc" },
+      { file: "NY- Subway.jpg", title: "Subway", meta: "New York", region: "nyc" },
+      { file: "NY- Subway Mig.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Immigrant 2.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Immigrant Steet.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Posters.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Street Cig.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Street Homeless.jpg", meta: "New York", region: "nyc" },
+      { file: "NY- Street P.jpg", meta: "New York", region: "nyc" },
+      { file: "NY-Khalil.jpg", title: "Khalil", meta: "New York", region: "nyc" },
+      { file: "DSCF7001.jpg", meta: "New York", region: "nyc" },
+      { file: "DSCF7036.jpg", meta: "New York", region: "nyc" },
+      { file: "DSCF7045.jpg", meta: "New York", region: "nyc" },
+      { file: "DSCF7051.jpg", meta: "New York", region: "nyc" },
+      { file: "DSCF7065.jpg", meta: "New York", region: "nyc" },
+      { file: "DSCF7074.jpg", meta: "New York", region: "nyc" },
+
+      // SOUTHERN AFRICA
+      { file: "69759860_2610503719064126_1844373843616288816_n.jpg", title: "Portrait I", meta: "Namibia", region: "africa" },
+      { file: "MW- Boy DZ.jpg", meta: "Malawi", region: "africa" },
+      { file: "NA- Phillip & G.jpg", title: "Phillip & G", meta: "Namibia", region: "africa" },
+      { file: "IMG_0076.jpg", title: "Frontline", meta: "Documentary Still", region: "africa" },
+      { file: "IMG_6876.jpg", title: "Morning Edition", meta: "Windhoek", region: "africa" },
+      { file: "IMG_20181104_171457_665.jpg", title: "Golden Hour", meta: "Portrait", region: "africa" },
+      { file: "IMG_20181108_124020_997.jpg", region: "africa" },
+      { file: "LRM_EXPORT_20190331_075020.jpg", region: "africa" },
+      { file: "LRM_EXPORT_20190331_080000.jpg", region: "africa" },
+      { file: "LRM_EXPORT_20190331_095641(1) (1).jpg", region: "africa" },
+      { file: "LRM_EXPORT_20190507_090600.jpg", region: "africa" },
+      { file: "OI000018-01.jpg", region: "africa" },
+      { file: "OI000036.jpg", region: "africa" },
+      { file: "OI000041 (1).jpg", region: "africa" },
+      { file: "OI000045-01.jpg", region: "africa" },
+      { file: "OI000067.jpg", region: "africa" },
+      { file: "OI000072.jpg", region: "africa" },
+      { file: "OI000076.jpg", region: "africa" },
+      { file: "OI000147-01.jpg", region: "africa" },
+      { file: "OI000149-01.jpg", region: "africa" },
+      { file: "OI000154-01.jpg", region: "africa" },
+      { file: "P1010092.jpg", region: "africa" },
+      { file: "P1010112.jpg", region: "africa" },
+      { file: "P1010113.jpg", region: "africa" },
+      { file: "P1010116.jpg", region: "africa" },
+      { file: "P1010124.jpg", region: "africa" },
+      { file: "P1010168.jpg", region: "africa" },
+      { file: "P1010172.jpg", region: "africa" },
+      { file: "P1010177-2.jpg", region: "africa" },
+      { file: "P1010200.jpg", region: "africa" },
+      { file: "P1010213.jpg", region: "africa" },
+      { file: "P1010241.jpg", region: "africa" },
+      { file: "P1010245.jpg", region: "africa" },
+      { file: "P1010271.jpg", region: "africa" },
+      { file: "P1010308.jpg", region: "africa" },
+      { file: "P1010496.jpg", region: "africa" },
+      { file: "P1271208.jpg", region: "africa" },
+      { file: "P1271242.jpg", region: "africa" },
+      { file: "P3230788.jpg", region: "africa" },
+      { file: "P3230810.jpg", region: "africa" },
+      { file: "P3290993.jpg", region: "africa" },
+      { file: "P4070473.jpg", region: "africa" },
+      { file: "P4070475.jpg", region: "africa" },
+      { file: "P5180618.jpg", region: "africa" },
+      { file: "P5180637-2.jpg", region: "africa" },
+      { file: "P8020029.jpg", region: "africa" },
+      { file: "PB110297.jpg", region: "africa" },
+      { file: "PB120091.jpg", region: "africa" },
+      { file: "PB120094-2.jpg", region: "africa" },
+      { file: "PB180180.jpg", region: "africa" },
+      { file: "PB190062.jpg", region: "africa" },
+      { file: "PB190147.jpg", region: "africa" },
+      { file: "PB190157.jpg", region: "africa" },
+      { file: "PB190167.jpg", region: "africa" },
+      { file: "PB190219.jpg", region: "africa" },
+      { file: "PB190232.jpg", region: "africa" },
+      { file: "PB190274.jpg", region: "africa" },
+      { file: "PB190278.jpg", region: "africa" },
+      { file: "PB190283.jpg", region: "africa" },
+      { file: "PB220292.jpg", region: "africa" },
+      { file: "PB280751.jpg", region: "africa" },
+      { file: "PB280779.jpg", region: "africa" },
+      { file: "VR-1-01 (1).jpg", region: "africa" },
+      { file: "vr-3-01.jpg", region: "africa" },
+      { file: "vr-5-01.jpg", region: "africa" },
+      { file: "vr-6-01.jpg", region: "africa" }
+    ];
+
+    const colorSection = document.getElementById("colorSection");
+    const bwSection = document.getElementById("bwSection");
+    const colorGrid = document.getElementById("colorGrid");
+    const bwGrid = document.getElementById("bwGrid");
+
+    // Offscreen canvas to auto-detect Color vs Black & White
+    const probeCanvas = document.createElement("canvas");
+    probeCanvas.width = 24;
+    probeCanvas.height = 24;
+    const probeCtx = probeCanvas.getContext("2d", { willReadFrequently: true });
+    const toneCache = {};
+
+    function detectTone(img, fileKey) {
+      if (toneCache[fileKey]) return toneCache[fileKey];
+      try {
+        probeCtx.drawImage(img, 0, 0, 24, 24);
+        const data = probeCtx.getImageData(0, 0, 24, 24).data;
+        let diffSum = 0;
+        const pixels = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          diffSum += Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+        }
+        const tone = (diffSum / pixels) < 4 ? "bw" : "color";
+        toneCache[fileKey] = tone;
+        return tone;
+      } catch (e) {
+        return "color";
+      }
+    }
+
+    function updateGroupVisibility() {
+      colorSection.classList.toggle("has-items", colorGrid.children.length > 0);
+      bwSection.classList.toggle("has-items", bwGrid.children.length > 0);
+    }
+
+    function renderGrid(filter) {
+      colorGrid.innerHTML = "";
+      bwGrid.innerHTML = "";
+      updateGroupVisibility();
+
+      const list = filter === "all"
+        ? photos
+        : photos.filter(p => p.region === filter);
+
+      list.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.file = p.file;
+
+        const img = document.createElement("img");
+        img.src = encodeURIComponent(p.file);
+        img.alt = p.title || "James Jamu Photography";
+        img.loading = "lazy";
+
+        img.onload = () => {
+          const tone = detectTone(img, p.file);
+          if (tone === "bw" && card.parentNode !== bwGrid) {
+            bwGrid.appendChild(card);
+            updateGroupVisibility();
+          }
+        };
+
+        img.onerror = () => {
+          card.remove();
+          updateGroupVisibility();
+        };
+
+        card.appendChild(img);
+
+        if (p.title) {
+          const cap = document.createElement("div");
+          cap.className = "caption";
+          cap.innerHTML = `<span>${p.title}</span><span>${p.meta || ""}</span>`;
+          card.appendChild(cap);
+        }
+
+        card.addEventListener("click", () => {
+          const files = getOrderedPhotoFiles();
+          const idx = files.indexOf(p.file);
+          if (idx !== -1) openLightboxList(files, idx);
+        });
+
+        if (toneCache[p.file] === "bw") {
+          bwGrid.appendChild(card);
+        } else {
+          colorGrid.appendChild(card);
+        }
+      });
+
+      updateGroupVisibility();
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderGrid(btn.dataset.filter);
+      });
+    });
+
+    // LIGHTBOX (SUPPORTS BOTH FILM STILLS AND PHOTOGRAPHY)
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    let activeLightboxFiles = [];
+    let currentIndex = 0;
+
+    function getOrderedPhotoFiles() {
+      return Array.from(document.querySelectorAll("#colorGrid .card, #bwGrid .card"))
+        .map(c => c.dataset.file);
+    }
+
+    function openLightboxList(files, index) {
+      if (!files.length) return;
+      activeLightboxFiles = files;
+      currentIndex = (index + files.length) % files.length;
+      lbImg.src = encodeURIComponent(activeLightboxFiles[currentIndex]);
+      lb.classList.add("open");
+    }
+
+    function stepLightbox(delta) {
+      if (!activeLightboxFiles.length) return;
+      openLightboxList(activeLightboxFiles, currentIndex + delta);
+    }
+
+    document.getElementById("lbClose").onclick = () => lb.classList.remove("open");
+    document.getElementById("lbPrev").onclick = () => stepLightbox(-1);
+    document.getElementById("lbNext").onclick = () => stepLightbox(1);
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lb.classList.remove("open");
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    renderGrid("nyc");
+  </script>
+
+</body>
+</html>
